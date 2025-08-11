@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>สำหรับคนพิเศษของฉัน</title>
+  <style>
+    :root{
+      --bg1:#ff9a9e;
+      --bg2:#fad0c4;
+      --card:#fff;
+      --accent:#ff4567;
+      --muted:#6b6b6b;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(135deg,var(--bg1),var(--bg2));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    .card{
+      width:min(760px, 92%);
+      background:linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.93));
+      border-radius:20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.12);
+      padding:36px;
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .top-decor{
+      position:absolute;
+      inset: -40% -30% auto auto;
+      width:160%;
+      height:160%;
+      background: radial-gradient(circle at 30% 20%, rgba(255,255,255,0.6), transparent 15%),
+                  radial-gradient(circle at 70% 80%, rgba(255,255,255,0.3), transparent 15%);
+      transform: rotate(10deg);
+      pointer-events:none;
+    }
+
+    h1{
+      margin:0;
+      font-size:clamp(20px,4vw,36px);
+      color:var(--accent);
+      letter-spacing:0.4px;
+    }
+
+    .subtitle{
+      margin-top:8px;
+      font-size:clamp(13px,2.5vw,16px);
+      color:var(--muted);
+    }
+
+    .name{
+      margin:20px auto 10px;
+      font-size:clamp(26px,6vw,56px);
+      font-weight:700;
+      color:#333;
+      text-shadow: 0 2px 0 rgba(255,255,255,0.6);
+    }
+
+    .message{
+      margin:12px auto 22px;
+      max-width:70%;
+      color:#444;
+      line-height:1.4;
+      font-size:clamp(14px,2.2vw,18px);
+      min-height:56px;
+    }
+
+    .typewriter{
+      display:inline-block;
+      border-right: 2px solid rgba(0,0,0,0.12);
+      padding-right:4px;
+      white-space:nowrap;
+      overflow:hidden;
+    }
+
+    .controls{
+      display:flex;
+      gap:12px;
+      justify-content:center;
+      margin-top:18px;
+    }
+
+    button{
+      border:0;
+      padding:12px 18px;
+      border-radius:12px;
+      font-weight:600;
+      cursor:pointer;
+      background:linear-gradient(90deg,var(--accent), #ff7a88);
+      color:white;
+      box-shadow: 0 6px 18px rgba(255,69,103,0.18);
+      transition:transform .15s ease, box-shadow .15s ease;
+    }
+    button:active{transform:translateY(2px);box-shadow:0 3px 9px rgba(0,0,0,0.12)}
+    button.secondary{
+      background:transparent;
+      color:var(--accent);
+      box-shadow:none;
+      border:2px solid rgba(255,69,103,0.12);
+    }
+
+    /* heart burst container */
+    .hearts{
+      position:absolute;
+      left:0;right:0;top:0;bottom:0;
+      pointer-events:none;
+      overflow:hidden;
+    }
+
+    /* floaty hearts */
+    .heart{
+      position:absolute;
+      width:28px;
+      height:28px;
+      transform:translate(-50%, -50%) scale(0.9);
+      opacity:0.95;
+      animation: floatUp linear forwards;
+    }
+    .heart svg{display:block; width:100%; height:100%}
+
+    @keyframes floatUp{
+      0%{transform:translate(-50%, 20%) scale(0.9); opacity:0}
+      10%{opacity:1}
+      100%{transform:translate(-50%, -140%) scale(1.1); opacity:0}
+    }
+
+    /* footer note */
+    .footer-note{
+      margin-top:18px;
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    /* small responsive */
+    @media (max-width:420px){
+      .card{padding:20px;border-radius:16px}
+      .name{font-size:28px}
+    }
+  </style>
+</head>
+<body>
+  <div class="card" role="main" aria-labelledby="title">
+    <div class="top-decor" aria-hidden="true"></div>
+
+    <h1 id="title">ถึงเจ้าซามอยอ้วนของเค้า</h1>
+    <div class="subtitle">อันนี้ทำให้อ้วนโดยเฉพาะ 💌</div>
+
+    <!-- เปลี่ยนชื่อตรงนี้เป็นชื่อแฟนได้ -->
+    <div class="name" id="loverName">ที่รักของแมวอ้วน</div>
+
+    <div class="message" id="message">
+      <span class="typewriter" id="typewriter">กดปุ่มด้านล่างเพื่อบอกรักกานนน...</span>
+    </div>
+
+    <div class="controls">
+      <button id="revealBtn" aria-pressed="false">บอกรักเดี๋ยวนี้ ❤️</button>
+      <button id="resetBtn" class="secondary">รีเซ็ต</button>
+    </div>
+
+    <div class="hearts" id="hearts" aria-hidden="true"></div>
+  </div>
+
+  <script>
+    // ==== ปรับข้อความตรงนี้ ====
+    const loverNameEl = document.getElementById('loverName');
+    // ตัวอย่าง: loverNameEl.textContent = "น้องแนน"; // <-- เปลี่ยนชื่อที่นี่
+
+    const fullMessageLines = [
+      "แมวอ้วนรักซามอยมากๆ ในทุกๆ วันเลยนะคะรู้มั้ย...",
+      "เค้าก็จะรักอ้วนไม่เปลี่ยนแปลงไปไหนแน่นอนเลยนะคะ 🥺",
+      "แมวอ้วนตุวนี้จะรักซามอยมากๆๆๆ เลยนะคะรู้ม้ายยย 🥺🫶💖"
+    ];
+    // ============================
+
+    const typeEl = document.getElementById('typewriter');
+    const revealBtn = document.getElementById('revealBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const heartsContainer = document.getElementById('hearts');
+
+    let typingTimer = null;
+    let currentLine = 0;
+
+    function typeText(line, index=0) {
+      if (index <= line.length) {
+        typeEl.textContent = line.slice(0, index);
+        typingTimer = setTimeout(()=> typeText(line, index+1), 45);
+      } else {
+        // slight pause then next line or stop
+        setTimeout(()=> {
+          currentLine++;
+          if (currentLine < fullMessageLines.length) {
+            // add small separator line break
+            typeEl.textContent += "\n";
+            typeText(fullMessageLines[currentLine]);
+          } else {
+            typeEl.style.borderRight = "none";
+            revealBtn.disabled = false;
+            revealBtn.focus();
+          }
+        }, 700);
+      }
+    }
+
+    function revealLove(){
+      revealBtn.disabled = true;
+      revealBtn.setAttribute('aria-pressed','true');
+      currentLine = 0;
+      typeEl.style.whiteSpace = "pre-wrap";
+      typeEl.textContent = "";
+      typeText(fullMessageLines[0]);
+
+      // create heart burst
+      createHearts(22);
+      // gentle pulse on the name
+      loverNameEl.animate([
+        { transform: "scale(1)" },
+        { transform: "scale(1.06)" },
+        { transform: "scale(1)" }
+      ], { duration: 900, easing: "cubic-bezier(.2,.8,.2,1)"});
+    }
+
+    function resetAll(){
+      clearTimeout(typingTimer);
+      typeEl.style.whiteSpace = "nowrap";
+      typeEl.textContent = "กดปุ่มด้านล่างเพื่อให้ฉันบอกรักเธอ...";
+      revealBtn.disabled = false;
+      revealBtn.setAttribute('aria-pressed','false');
+      // remove existing hearts
+      heartsContainer.innerHTML = "";
+    }
+
+    revealBtn.addEventListener('click', () => {
+      revealLove();
+    });
+
+    resetBtn.addEventListener('click', () => {
+      resetAll();
+    });
+
+    // create floating hearts
+    function createHearts(amount){
+      for(let i=0;i<amount;i++){
+        const h = document.createElement('div');
+        h.className = 'heart';
+        const size = 14 + Math.round(Math.random()*38); // 14..52 px
+        h.style.width = size + 'px';
+        h.style.height= size + 'px';
+        // start somewhere near center bottom
+        const startX = 40 + Math.random()*20 + (Math.random() > 0.5 ? -30 : 30) + (Math.random()*60 - 30);
+        const left = (50 + (Math.random()*80 - 40)); // percent
+        const top = 80 + Math.random()*10; // percent (start near lower region)
+        h.style.left = left + '%';
+        h.style.top = top + '%';
+        h.style.opacity = 0;
+
+        // random animation duration and delay
+        const dur = 2800 + Math.random()*2200;
+        const delay = Math.random()*300;
+        h.style.animationDuration = dur + 'ms';
+        h.style.animationDelay = delay + 'ms';
+
+        // random rotation via transform on svg
+        h.innerHTML = `
+          <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path fill="${pickColor()}" d="M12 21s-7.5-4.9-9.2-8.1C-1.2 7.7 5.4 2 12 6.1 18.6 2 25.2 7.7 21.2 12.9 19.5 16.1 12 21 12 21z"/>
+          </svg>
+        `;
+        heartsContainer.appendChild(h);
+
+        // remove after animation
+        setTimeout(()=> {
+          h.remove();
+        }, dur + delay + 400);
+      }
+    }
+
+    function pickColor(){
+      const palette = ["#ff4567","#ff7a88","#ff9aa2","#ffccd5","#ff6b9a"];
+      return palette[Math.floor(Math.random()*palette.length)];
+    }
+
+    // allow pressing Enter to reveal
+    document.addEventListener('keydown', (e)=>{
+      if (e.key === 'Enter' && !revealBtn.disabled){
+        revealLove();
+      } else if (e.key === 'Escape'){
+        resetAll();
+      }
+    });
+
+    // initial small heart when loaded
+    window.addEventListener('load', ()=> {
+      createHearts(6);
+    });
+  </script>
+</body>
+</html>
